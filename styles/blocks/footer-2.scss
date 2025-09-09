@@ -1,0 +1,370 @@
+// .footer {
+//   &__container {
+//     max-width: 1920px;
+//   }
+
+//   &__content {
+//     padding: 0 250px;
+//     padding-top: 98px;
+//     padding-bottom: 0;
+
+//     @include lg {
+//       padding: 0 100px;
+//       padding-top: 98px;
+//     }
+
+//     @include md {
+//       padding: 0;
+//       padding-top: 80px;
+//     }
+//   }
+
+//   &__top {
+//     padding-top: 42px;
+//     border-top: 1px solid #eee;
+//     display: flex;
+//     justify-content: space-between;
+//     gap: 40px;
+//     padding-bottom: 95px;
+//     // padding-left: 0;
+
+//     @include sm {
+//       flex-wrap: wrap;
+//       padding-bottom: 50px;
+//     }
+//   }
+
+//   // .footer__column:first-child {
+//   //   @include xs {
+//   //     margin-bottom: 30px;
+//   //     width: 100%;
+
+//   //     .footer__social {
+//   //       justify-content: center;
+//   //     }
+//   //   }
+//   // }
+
+//   &__column {
+//     // flex: 1;
+//     // flex-basis: auto;
+//     // text-align: center;
+
+//     &:last-child {
+//       @include md {
+//         width: 40%;
+//       }
+
+//       @include sm {
+//         margin-top: 40px;
+//         width: 100%;
+//       }
+//     }
+
+//     &:nth-child(2) {
+//       margin-left: -60px;
+
+//       @include md {
+//         margin-left: 0;
+//       }
+//     }
+
+//     &--flex {
+//       display: flex;
+//       align-items: center;
+//     }
+//   }
+
+//   &__item {
+//     list-style-type: none;
+//     font-size: 10px;
+
+//     &:not(:last-child) {
+//       margin-bottom: 18px;
+//     }
+//   }
+
+//   &__list {
+//     display: flex;
+//     flex-wrap: nowrap;
+
+//     &--row {
+//       display: flex;
+//       align-items: center;
+//       flex-wrap: nowrap;
+//       white-space: nowrap;
+//       gap: 10px;
+//       align-items: center;
+
+//       .footer__item {
+//         margin-bottom: 0;
+//         margin-right: 10px;
+
+//         &:not(:last-child) {
+//           margin-right: 43px;
+
+//           @include sm {
+//             margin-right: 20px;
+//           }
+//         }
+//       }
+//     }
+//   }
+
+//   &__select {
+//     display: flex;
+//     align-items: center;
+//     margin-left: 20px;
+
+//     &-caption {
+//       margin-right: 14px;
+//       font-size: 13px;
+//       color: $cardColorProductCode;
+//     }
+//   }
+
+//   &__copy {
+//     font-size: 13px;
+//   }
+
+//   &__link {
+//     position: relative;
+//     font-size: 13px;
+//     color: $catalogitemColor;
+//     text-decoration: none;
+
+//     &::after {
+//       content: "";
+//       position: absolute;
+//       left: 0;
+//       bottom: 0;
+//       width: 100%;
+//       height: 2px;
+//       opacity: 0;
+//       transition: opacity 0.3s;
+//     }
+
+//     &:hover {
+//       color: $colorFormHover;
+
+//       &::after {
+//         opacity: 1;
+//         transition: opacity 0.3s;
+//       }
+//     }
+
+//     &--row {
+//       font-weight: 700;
+//       color: $main-text-color;
+//       list-style: none;
+//     }
+
+//     @include xs {
+//       font-size: 12px;
+//     }
+//   }
+
+//   &__bottom {
+//     display: flex;
+//     align-items: center;
+//     justify-content: space-between;
+//     border-top: 1px solid $footerBottomColor;
+//     padding: 40px 0;
+//   }
+
+//   &__social {
+//     margin-right: 11px;
+//     // padding: 0;
+//   }
+// }
+
+// .social {
+//   display: flex;
+//   align-items: center;
+
+//   &__item {
+//     list-style: none;
+
+//     &:not(:last-child) {
+//       margin-right: 29px;
+//     }
+//   }
+
+//   &__link {
+//     display: block;
+//     width: 24px;
+//     height: 24px;
+//     background-position: center;
+//     background-repeat: no-repeat;
+//     transition: opacity 0.3s;
+
+//     &:hover {
+//       opacity: 0.7;
+//       transition: opacity 0.3s;
+//     }
+
+//     &--tw {
+//       background-image: url("../images/icons/tw.png");
+//     }
+
+//     &--fb {
+//       background-image: url("../images/icons/fb.png");
+//     }
+
+//     &--in {
+//       background-image: url("../images/icons/in.png");
+//     }
+//   }
+// }
+
+// .footer--2 {
+//   .footer__top {
+//     border-top: 1px solid #eee;
+//     padding-top: 42px;
+//     padding-bottom: 19px;
+//     padding-left: 11px;
+
+//     @include md {
+//       flex-wrap: wrap;
+//     }
+//   }
+
+//   .footer__column:first-child {
+//     @include xs {
+//       margin-bottom: 30px;
+//       width: 100%;
+
+//       .footer__social {
+//         justify-content: center;
+//       }
+//     }
+//   }
+
+//   .footer__column:last-child {
+//     @include md {
+//       margin-top: 30px;
+//       width: 100%;
+
+//       .footer__select {
+//         margin-right: 50px;
+//         margin-left: 0;
+//       }
+//     }
+
+//     @include xs {
+//       justify-content: center;
+
+//       .footer__select {
+//         margin-right: 30px;
+//         margin-left: 0;
+//       }
+
+//       .footer__select:last-child {
+//         margin-right: 0;
+//       }
+//     }
+//   }
+
+//   .footer__column:nth-child(2) {
+//     margin-left: 0;
+//   }
+
+//   .footer__bottom {
+//     border: none;
+//     padding-right: 10px;
+//     padding-bottom: 20px;
+//     padding-left: 5px;
+//   }
+
+//   .footer__content {
+//     @include lg-max {
+//       padding-right: 0;
+//       padding-left: 0;
+//     }
+//   }
+// }
+
+* {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  text-decoration: none;
+  list-style: none;
+}
+
+footer {
+  // width: 784px;
+  justify-content: center;
+  margin-top: 50px;
+  // margin: 50px auto 0;
+  min-height: 30vh;
+  font-size: 62.5%;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  background: $backColorDelivery;
+  color: $mainColor;
+}
+
+footer a {
+  margin-bottom: 20px;
+  color: $catalogFilterColor;
+  font-size: 14px;
+  transition: 0.5s;
+}
+
+footer a:hover {
+  text-decoration: underline;
+}
+
+footer .ft-title {
+  margin-bottom: 10px;
+  font-size: 26px;
+  padding-bottom: 0.5rem;
+}
+
+.ft-main {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 1.5rem 2rem;
+}
+
+.ft-main-item {
+  padding: 1.5rem;
+  min-width: 13rem;
+}
+
+.container {
+  flex: 1;
+}
+
+@include on-desktop {
+  .ft-main {
+    justify-content: space-evenly;
+  }
+}
+
+@include on-tablet {
+  .ft-main {
+    justify-content: space-evenly;
+  }
+}
+
+form {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+form input[type="mail"] {
+  padding: 0.7rem;
+  margin-top: 0.5rem;
+}
+
+form input[type="submit"] {
+  color: $mainColor;
+  background: $colorFormHover;
+  padding: 0.7rem;
+  // margin-top: 0.5rem;
+  cursor: pointer;
+}

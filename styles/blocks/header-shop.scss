@@ -1,0 +1,43 @@
+// .free-delivery {
+//   position: relative;
+//   z-index: 120;
+//   height: 40px;
+//   width: 100%;
+//   display: flex;
+//   align-items: center;
+//   justify-content: center;
+//   color: $mainColor;
+//   background-color: $backColorDelivery;
+//   font-size: 10px;
+//   text-transform: uppercase;
+
+//   &__btn {
+//     position: absolute;
+//     background: none;
+//     outline: none;
+//     border: none;
+//     right: 40px;
+//     top: 50%;
+//     transform: translateY(-50%);
+//     cursor: pointer;
+
+//     img {
+//       display: block;
+//     }
+//   }
+// }
+
+.header {
+  margin-bottom: 0;
+  padding-bottom: 0;
+
+  &__cont {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+}
+
+.header-shop {
+  box-sizing: content-box !important;
+}

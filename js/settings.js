@@ -1,0 +1,531 @@
+const catalogContainer = document.querySelector('.catalog-cntr');
+
+async function fetchProducts() {
+  try {
+    const response = await fetch('http://localhost:5000/api/products');
+    if (!response.ok) {
+      throw new Error(`Error HTTP: ${response.status}`);
+    }
+    const products = await response.json();
+    renderProducts(products);
+  } catch (error) {
+    console.error('Error loading product list:', error);
+  }
+}
+
+function addToCart(product) {
+  let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+  const existingProductIndex = cart.findIndex(item => item._id === product._id);
+
+  if (existingProductIndex >= 0) {
+    cart[existingProductIndex].quantity += 1;
+  } else {
+    cart.push({ ...product, quantity: 1 });
+  }
+
+  localStorage.setItem('cart', JSON.stringify(cart));
+  updateCartCounter();
+}
+
+function updateCartCounter() {
+  let cart = JSON.parse(localStorage.getItem('cart')) || [];
+  let totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+  const cartCounter = document.querySelector('.icon__quantity');
+  if (cartCounter) {
+    cartCounter.textContent = totalItems;
+  }
+}
+
+function renderProducts(products) {
+  const catalogContainer = document.querySelector('.catalog-cntr');
+  if (!catalogContainer) {
+    console.error('Error: container .catalog-cntr not found');
+    return;
+  }
+  console.log('RENDER')
+
+  catalogContainer.innerHTML = '';
+
+  products.forEach((product) => {
+    const productHTML = `
+      <article class="product">
+        ${product.type === 'new' ? '<span class="product-prop product__prop new">New</span>' : ''}
+        <div class="product__top">
+          <img src="${product.picture ? `data:image/jpeg;base64,${product.picture}` : 'placeholder.jpg'}"
+               alt="${product.name}"
+               class="product__image">
+        </div>
+        <h2 class="product__title">
+          <a href="product.html?id=${product._id}" class="product-link">
+            ${product.name}
+          </a>
+        </h2>
+        <p class="product__code">Product code: ${product._id || 'N/A'}</p>
+        <p class="product__price">
+          <span class="product__price-name">Price:</span>
+          <span class="product__price-value">$${product.price || '0.00'}</span>
+        </p>
+        <button class="product__button buy-btn" data-product-id="${product._id}">Buy</button>
+      </article>`;
+
+    catalogContainer.insertAdjacentHTML('beforeend', productHTML);
+  });
+
+  console.log('RENDER2')
+
+  // Если перестанет работать переход data-id="${product._id}" - вернуть на <a> с классом product-link
+  // // Добавляем обработчики кликов по товарам (сохранение ID в localStorage)
+  // document.querySelectorAll('.product-link').forEach(link => {
+  //   link.addEventListener('click', function () {
+  //     console.log('get attrib', this)
+  //     localStorage.setItem('product_id', this.getAttribute('data-id'));
+  //   });
+  // });
+
+
+  // Добавляем обработчики кликов для кнопок "Buy"
+  console.log('add to buy button')
+
+  //додавання до кошику продуктів з кліком на кнопку
+  document.querySelectorAll('.buy-btn').forEach(button => {
+    button.addEventListener('click', async function () {
+      const productId = this.getAttribute('data-product-id');
+      console.log('Product id', productId)
+      try {
+        const response = await fetch(`http://localhost:5000/api/products/${productId}`);
+        const productData = await response.json();
+
+        if (!response.ok) {
+          throw new Error('Product not found');
+        }
+
+        addToCart(productData);
+      } catch (error) {
+        console.error('Ошибка при загрузке данных о товаре:', error);
+      }
+    });
+  });
+
+  updateCartCounter();
+}
+
+
+document.addEventListener('DOMContentLoaded', fetchProducts);
+
+
+document.addEventListener("DOMContentLoaded", () => {
+  const menuLinks = document.querySelectorAll(".menu__nav .nav__link");
+  const productList = document.querySelector(".catalog-cntr");
+
+  menuLinks.forEach((link) => {
+    link.addEventListener("click", async (event) => {
+      event.preventDefault();
+      const category = link.dataset.category;
+
+      try {
+
+        const response = await fetch(`http://localhost:5000/api/products/filter?type=${category}`);
+        const products = await response.json();
+
+
+        productList.innerHTML = "";
+
+
+        products.forEach((product) => {
+          const productHTML = `
+            <article class="product">
+              ${product.type === 'new' ? '<span class="product-prop product__prop new">New</span>' : ''}
+                <div class="product__top">
+                  <img src="${product.picture ? `data:image/jpeg;base64,${product.picture}` : 'placeholder.jpg'}"
+                        alt="${product.name}"
+                        class="product__image">
+                </div>
+                <h2 class="product__title">
+                  <a href="product.html?id=${product._id}" class="product-link" data-id="${product._id}">
+                    ${product.name}
+                  </a>
+                </h2>
+                <p class="product__code">Product code: ${product._id || 'N/A'}</p>
+                <p class="product__price">
+                  <span class="product__price-name">Price:</span>
+                  <span class="product__price-value">$${product.price || '0.00'}</span>
+                </p>
+                <a href="#" class="product__button" data-qa="product-hover">Buy</a>
+            </article>`;
+          productList.insertAdjacentHTML("beforeend", productHTML);
+        });
+      } catch (error) {
+        console.error("Ошибка при загрузке товаров:", error);
+      }
+    });
+  });
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  try {
+    const filterItems = document.querySelectorAll(".catalog-filter__items .custom-checkbox__input");
+    const productList = document.querySelector(".catalog-cntr");
+
+    if (!productList) {
+      console.error('Элемент .catalog-cntr не найден!');
+      return;
+    }
+
+
+    const getSelectedFilters = () => {
+      const filters = [];
+      filterItems.forEach((item) => {
+        if (item.checked) {
+          const subCategory = item.closest(".custom-checkbox").dataset.text;
+          filters.push(subCategory);
+        }
+      });
+      return filters;
+    };
+
+
+    const updateProductList = async () => {
+      const selectedFilters = getSelectedFilters();
+
+      try {
+        const query = selectedFilters.length
+          ? `?subCategory=${selectedFilters.join(",")}`
+          : "";
+        const response = await fetch(`http://localhost:5000/api/products/filter${query}`);
+        const products = await response.json();
+
+
+        productList.innerHTML = "";
+
+        products.forEach((product) => {
+          const productHTML = `
+              <article class="product">
+                ${product.type === 'new' ? '<span class="product-prop product__prop new">New</span>' : ''}
+                  <div class="product__top">
+                    <img src="${product.picture ? `data:image/jpeg;base64,${product.picture}` : 'placeholder.jpg'}"
+                          alt="${product.name}"
+                          class="product__image">
+                  </div>
+                  <h2 class="product__title">
+                    <a href="product.html?id=${product._id}" class="product-link" data-id="${product._id}">
+                      ${product.name}
+                    </a>
+                  </h2>
+                  <p class="product__code">Product code: ${product._id || 'N/A'}</p>
+                  <p class="product__price">
+                    <span class="product__price-name">Price:</span>
+                    <span class="product__price-value">$${product.price || '0.00'}</span>
+                  </p>
+                  <a href="#" class="product__button" data-qa="product-hover">Buy</a>
+              </article>`;
+          productList.insertAdjacentHTML("beforeend", productHTML);
+        });
+      } catch (error) {
+        console.error("Ошибка при загрузке товаров:", error);
+      }
+    };
+
+
+    filterItems.forEach((checkbox) => {
+      checkbox.addEventListener("change", updateProductList);
+    });
+
+
+    updateProductList();
+  } catch (error) {
+    console.log(error)
+  }
+});
+
+
+
+document.addEventListener('DOMContentLoaded', () => {
+  const colorFilter = document.getElementById('color-filter');
+  const productContainer = document.querySelector('.catalog-cntr');
+
+  if (!colorFilter || !productContainer) {
+    console.error('Элемент с ID "color-filter" не найден');
+    return;
+  }
+
+  colorFilter.addEventListener('change', async (event) => {
+    if (event.target.classList.contains('custom-checkbox__input')) {
+      const selectedColors = Array.from(
+        colorFilter.querySelectorAll('input:checked')
+      ).map((checkbox) => checkbox.closest('label').dataset.text);
+
+      try {
+        const response = await fetch(`http://localhost:5000/api/products/filter?color=${selectedColors.join(',')}`);
+        const products = await response.json();
+        updateProducts(products);
+      } catch (error) {
+        console.error('Ошибка при фильтрации:', error);
+      }
+    }
+  });
+
+  function updateProducts(products) {
+    productContainer.innerHTML = '';
+    products.forEach((product) => {
+      const productElement = `
+        <article class="product">
+          ${product.type === 'new' ? '<span class="product-prop product__prop new">New</span>' : ''}
+          <div class="product__top">
+            <img src="${product.picture ? `data:image/jpeg;base64,${product.picture}` : 'placeholder.jpg'}"
+                 alt="${product.name}"
+                 class="product__image">
+          </div>
+          <h2 class="product__title">
+            <a href="product.html?id=${product._id}" class="product-link" data-id="${product._id}">
+              ${product.name}
+            </a>
+          </h2>
+          <p class="product__code">Product code: ${product._id || 'N/A'}</p>
+          <p class="product__price">
+            <span class="product__price-name">Price:</span>
+            <span class="product__price-value">$${product.price || '0.00'}</span>
+          </p>
+          <a href="#" class="product__button" data-qa="product-hover">Buy</a>
+        </article>`;
+      productContainer.insertAdjacentHTML('beforeend', productElement);
+    });
+  }
+});
+
+
+
+async function fetchRelatedProducts() {
+  try {
+    const response = await fetch('http://localhost:5000/api/products/related-products');
+    const products = await response.json();
+
+    updateProductList(products);
+  } catch (error) {
+    console.error('Ошибка при загрузке данных о товарах:', error);
+  }
+}
+
+function updateProductList(products) {
+  const relatedContainer = document.querySelector('.card-related__content');
+  relatedContainer.innerHTML = '';
+
+  products.forEach(product => {
+    const productCard = createProductCard(product);
+    relatedContainer.appendChild(productCard);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  const buyButtons = document.querySelectorAll(".product__buy-btn");
+
+  buyButtons.forEach((button) => {
+    button.addEventListener("click", async (event) => {
+      const productId = event.target.getAttribute("data-product-id");
+
+      try {
+        const response = await fetch("http://localhost:5000/api/cart/add", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ productId }),
+        });
+
+        if (!response.ok) {
+          throw new Error("Error adding product to cart");
+        }
+
+        updateCartUI();
+      } catch (error) {
+        console.error("Error adding to cart:", error);
+      }
+    });
+  });
+
+  async function updateCartUI() {
+    try {
+      const response = await fetch("http://localhost:5000/api/cart");
+      const cartItems = await response.json();
+
+      const cartContainer = document.querySelector(".cart__items");
+      cartContainer.innerHTML = "";
+
+      cartItems.forEach((item) => {
+        const cartItem = document.createElement("div");
+        cartItem.classList.add("cart__item");
+        cartItem.innerHTML = `
+          <img src="${item.product.picture || 'default.jpg'}" class="cart__image">
+          <div class="cart__details">
+            <h2 class="cart__name">${item.product.name}</h2>
+            <p class="cart__price">$${item.product.price}</p>
+            <div class="cart__quantity">
+              <button class="cart__btn cart__btn--decrease" data-id="${item.product._id}">-</button>
+              <span class="cart__quantity-value">${item.quantity}</span>
+              <button class="cart__btn cart__btn--increase" data-id="${item.product._id}">+</button>
+            </div>
+          </div>
+        `;
+        cartContainer.appendChild(cartItem);
+      });
+
+      const totalValue = cartItems.reduce((total, item) => total + item.product.price * item.quantity, 0);
+      document.querySelector(".cart__total-value").textContent = `$${totalValue.toFixed(2)}`;
+    } catch (error) {
+      console.error("Error updating cart:", error);
+    }
+  }
+});
+
+
+
+// document.addEventListener('DOMContentLoaded', () => {
+//   const productLinks = document.querySelectorAll('.product-link');
+
+//   productLinks.forEach(link => {
+//     link.addEventListener('click', (event) => {
+//       event.preventDefault();
+//       const productId = link.getAttribute('data-id'); // Убедитесь, что data-id установлен!
+
+//       if (productId) {
+//         window.location.href = `product.html?id=${productId}`;
+//       } else {
+//         console.error('ID продукта отсутствует.');
+//       }
+//     });
+//   });
+// });
+
+// document.addEventListener('DOMContentLoaded', () => {
+//   // Извлечение параметра id из URL
+//   const params = new URLSearchParams(window.location.search);
+//   const productId = params.get('id'); // Извлекаем значение параметра id
+
+//   if (productId) {
+//     console.log(`ID продукта: ${productId}`); // Лог для проверки
+//     // Выполните запрос к серверу для получения данных о продукте
+//     fetch(`http://localhost:5000/api/products/${productId}`)
+//       .then(response => response.json())
+//       .then(product => {
+//         // Отобразите данные продукта на странице
+//         document.querySelector('.card-info__title').textContent = product.name;
+//         document.querySelector('.card-info__descr').textContent = product.description;
+//         document.querySelector('.info-price__current').textContent = `$${product.price}`;
+//         document.querySelector('.card-slider__main img').src = product.picture;
+//       })
+//       .catch(error => {
+//         console.error('Ошибка загрузки данных продукта:', error);
+//       });
+//   } else {
+//     console.error('ID продукта не указан.');
+//   }
+// });
+
+
+// document.getElementById('login-form').addEventListener('submit', (event) => {
+//   event.preventDefault();
+
+//   // Получаем данные формы
+//   const email = document.getElementById('email').value;
+//   const password = document.getElementById('password').value;
+
+//   // Отправляем запрос на сервер
+//   fetch('http://localhost:5000/api/login', {
+//     method: 'POST',
+//     headers: {
+//       'Content-Type': 'application/json',
+//     },
+//     body: JSON.stringify({ email, password }),
+//   })
+//     .then((response) => response.json())
+//     .then((data) => {
+//       if (data.token) {
+//         // Сохраняем токен в localStorage
+//         localStorage.setItem('token', data.token);
+
+//         // Перенаправляем пользователя на страницу кабинета
+//         window.location.href = '/cabinet.html';
+//       } else {
+//         // Показываем сообщение об ошибке
+//         alert(data.message || 'Login failed');
+//       }
+//     })
+//     .catch((error) => {
+//       console.error('Error:', error);
+//       alert('An error occurred. Please try again.');
+//     });
+// });
+
+
+// document.addEventListener('DOMContentLoaded', () => {
+//   const token = localStorage.getItem('token');
+
+//   // Проверка токена
+//   if (!token) {
+//     console.log('User is not logged in. Displaying login/registration forms.');
+//     document.getElementById('auth-forms').style.display = 'block'; // Показать формы входа
+//     return;
+//   }
+
+//   // Проверяем токен на сервере
+//   fetch('http://localhost:5000/api/user', {
+//     method: 'GET',
+//     headers: {
+//       Authorization: `Bearer ${token}`,
+//     },
+//   })
+//     .then((response) => {
+//       if (!response.ok) {
+//         throw new Error('User not found');
+//       }
+//       return response.json();
+//     })
+//     .then((data) => {
+//       console.log(`Welcome back, ${data.name}!`);
+//       document.getElementById('auth-forms').style.display = 'none'; // Скрыть формы входа
+//       document.getElementById('dashboard').style.display = 'block'; // Показать кабинет
+//     })
+//     .catch((error) => {
+//       console.error(error.message);
+//       alert('You are not authorized. Redirecting to login.');
+//       localStorage.removeItem('token'); // Удаляем недействительный токен
+//       document.getElementById('auth-forms').style.display = 'block'; // Показать формы входа
+//     });
+// });
+
+// document.getElementById('register-form').addEventListener('submit', (event) => {
+//   // Отменяем стандартное поведение отправки формы
+//   event.preventDefault();
+
+//   // Получаем значения всех полей
+//   const name = document.getElementById('name').value.trim();
+//   const email = document.getElementById('email').value.trim();
+//   const password = document.getElementById('password').value.trim();
+
+//   // Проверяем, чтобы все поля были заполнены
+//   if (name && email && password) {
+//     // Отправляем данные на сервер
+//     fetch('http://localhost:5000/api/register', {
+//       method: 'POST',
+//       headers: {
+//         'Content-Type': 'application/json',
+//       },
+//       body: JSON.stringify({ name, email, password }),
+//     })
+//     .then((data) => {
+//       if (data.token) {
+//         // Сохраняем токен в localStorage
+//         localStorage.setItem('token', data.token);
+
+//         // Перенаправляем пользователя на страницу cabinet.html
+//         window.location.href = 'cabinet.html';
+//       } else {
+//         // Показываем сообщение об ошибке
+//         alert(data.message || 'Registration failed');
+//       }
+//     })
+//   } else {
+//     // Если поля не заполнены, выводим сообщение
+//     alert('Please fill in all the fields');
+//   }
+// });
+
